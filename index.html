@@ -1,525 +1,196 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Google Analytics -->
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PDF Tools — Merge · Split · Compress · Convert</title>
+<meta name="description" content="Free online PDF tools: merge, split, compress, PDF to JPG, JPG to PDF. All processing done in your browser, files never uploaded.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHL79H3NKK"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NHL79H3NKK');</script>
-<!-- Google AdSense -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-NHL79H3NKK')</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4467449700945977" crossorigin="anonymous"></script>
-<title>PDF 工具箱 — 合并 · 拆分 · 压缩 · 转换</title>
-<meta name="description" content="免费在线PDF工具：合并、拆分、压缩、PDF转图片、图片转PDF。纯浏览器端处理，文件不上传服务器。">
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-  :root { --bg:#0f0f0f; --card:#1a1a1a; --text:#e0e0e0; --muted:#888; --accent:#e74c3c; --accent-hover:#c0392b; --border:#2a2a2a; --input-bg:#252525; --green:#2ecc71; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6; }
-  .header { text-align:center; padding:40px 20px 20px; }
-  .header h1 { font-size:2rem; font-weight:700; }
-  .header h1 span { color:var(--accent); }
-  .header p { color:var(--muted); margin-top:8px; font-size:0.95rem; }
-  .badge { display:inline-block; background:var(--green); color:#000; font-size:0.75rem; padding:2px 8px; border-radius:4px; margin-left:8px; font-weight:600; }
-  .container { max-width:960px; margin:0 auto; padding:0 20px 40px; }
-  .tabs { display:flex; gap:4px; margin-bottom:24px; background:var(--card); border-radius:12px; padding:4px; overflow-x:auto; }
-  .tab { white-space:nowrap; padding:12px 18px; text-align:center; cursor:pointer; border-radius:10px; font-size:0.9rem; font-weight:500; color:var(--muted); transition:all 0.2s; border:none; background:none; }
-  .tab:hover { color:var(--text); }
-  .tab.active { background:var(--input-bg); color:var(--accent); }
-  .tool-panel { display:none; }
-  .tool-panel.active { display:block; }
-  .card { background:var(--card); border-radius:12px; padding:28px; border:1px solid var(--border); margin-bottom:16px; }
-  .card h3 { font-size:1.1rem; margin-bottom:12px; color:var(--text); }
-  .drop-zone { border:2px dashed var(--border); border-radius:12px; padding:48px 24px; text-align:center; cursor:pointer; transition:all 0.3s; background:var(--input-bg); }
-  .drop-zone:hover, .drop-zone.drag-over { border-color:var(--accent); background:rgba(231,76,60,0.08); }
-  .drop-zone p { color:var(--muted); font-size:0.95rem; }
-  .drop-zone .icon { font-size:2.5rem; margin-bottom:12px; display:block; }
-  .file-list { margin-top:16px; }
-  .file-item { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--input-bg); border-radius:8px; margin-bottom:6px; font-size:0.9rem; }
-  .file-item .name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:12px; }
-  .file-item .size { color:var(--muted); font-size:0.8rem; margin-right:12px; white-space:nowrap; }
-  .file-item .remove { cursor:pointer; color:var(--accent); font-size:1.1rem; padding:0 4px; }
-  .file-item .move { cursor:pointer; color:var(--muted); font-size:0.9rem; padding:4px 6px; border-radius:4px; background:transparent; border:1px solid var(--border); margin:0 2px; }
-  .btn { padding:10px 22px; border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; border:none; transition:all 0.2s; }
-  .btn-primary { background:var(--accent); color:#fff; }
-  .btn-primary:hover { background:var(--accent-hover); }
-  .btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
-  .btn-secondary { background:var(--input-bg); color:var(--text); border:1px solid var(--border); }
-  .btn-secondary:hover { background:#333; }
-  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
-  .row.between { justify-content:space-between; }
-  .progress { width:100%; height:6px; background:var(--input-bg); border-radius:3px; margin-top:12px; overflow:hidden; display:none; }
-  .progress.bar { display:block; }
-  .progress .fill { height:100%; background:var(--accent); border-radius:3px; transition:width 0.3s; width:0%; }
-  .status { font-size:0.85rem; color:var(--muted); margin-top:8px; min-height:20px; }
-  .result { margin-top:16px; display:none; }
-  .result.show { display:block; }
-  .preview-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-top:12px; }
-  .preview-grid img { width:100%; border-radius:8px; border:1px solid var(--border); }
-  .input-group { margin-top:12px; }
-  .input-group label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:4px; }
-  .input-group input, .input-group select { width:100%; padding:10px 14px; background:var(--input-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; font-size:0.9rem; outline:none; }
-  .input-group input:focus, .input-group select:focus { border-color:var(--accent); }
-  .quality-slider { width:100%; accent-color:var(--accent); }
-  .footer { text-align:center; padding:20px; color:var(--muted); font-size:0.8rem; border-top:1px solid var(--border); margin-top:20px; }
-  .privacy-note { display:flex; align-items:center; gap:6px; color:var(--green); font-size:0.8rem; margin-top:8px; }
-  @media (max-width:640px) { .tabs { flex-wrap:nowrap; } .tab { font-size:0.8rem; padding:10px 12px; } }
+:root{--bg:#0f0f0f;--card:#1a1a1a;--text:#e0e0e0;--muted:#888;--accent:#e74c3c;--ahover:#c0392b;--border:#2a2a2a;--inbg:#252525;--green:#2ecc71}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+.header{text-align:center;padding:40px 20px 10px}
+.header h1{font-size:2rem;font-weight:700}.header h1 span{color:var(--accent)}
+.header p{color:var(--muted);margin-top:8px;font-size:.95rem}
+.lang-switch{position:absolute;top:16px;right:20px;z-index:10}
+.lang-switch select{padding:6px 10px;border-radius:6px;background:var(--inbg);color:var(--text);border:1px solid var(--border);font-size:.8rem;cursor:pointer}
+.badge{display:inline-block;background:var(--green);color:#000;font-size:.75rem;padding:2px 8px;border-radius:4px;margin-left:8px;font-weight:600}
+.container{max-width:960px;margin:0 auto;padding:0 20px 40px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--card);border-radius:12px;padding:4px;overflow-x:auto}
+.tab{white-space:nowrap;padding:12px 18px;cursor:pointer;border-radius:10px;font-size:.9rem;font-weight:500;color:var(--muted);transition:all .2s;border:none;background:none}
+.tab:hover{color:var(--text)}.tab.active{background:var(--inbg);color:var(--accent)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border-radius:12px;padding:28px;border:1px solid var(--border);margin-bottom:16px}
+.card h3{font-size:1.1rem;margin-bottom:12px}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .3s;background:var(--inbg)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(231,76,60,.08)}
+.drop-zone p{color:var(--muted);font-size:.95rem}.drop-zone .icon{font-size:2.5rem;margin-bottom:12px;display:block}
+.file-list{margin-top:16px}
+.file-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--inbg);border-radius:8px;margin-bottom:6px;font-size:.9rem}
+.file-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:12px}
+.file-item .size{color:var(--muted);font-size:.8rem;margin-right:12px;white-space:nowrap}
+.file-item .remove{cursor:pointer;color:var(--accent);font-size:1.1rem;padding:0 4px}
+.file-item .move{cursor:pointer;color:var(--muted);font-size:.9rem;padding:4px 6px;border-radius:4px;background:transparent;border:1px solid var(--border);margin:0 2px}
+.btn{padding:10px 22px;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;border:none;transition:all .2s}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--ahover)}.btn-p:disabled{opacity:.4;cursor:not-allowed}
+.btn-s{background:var(--inbg);color:var(--text);border:1px solid var(--border)}.btn-s:hover{background:#333}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}.row.btw{justify-content:space-between}
+.progress{width:100%;height:6px;background:var(--inbg);border-radius:3px;margin-top:12px;overflow:hidden;display:none}.progress.bar{display:block}.progress .fill{height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width .3s}
+.status{font-size:.85rem;color:var(--muted);margin-top:8px;min-height:20px}
+.result{margin-top:16px;display:none}.result.show{display:block}
+.input-group{margin-top:12px}.input-group label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.input-group input,.input-group select{width:100%;padding:10px 14px;background:var(--inbg);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:.9rem;outline:none}.input-group input:focus,.input-group select:focus{border-color:var(--accent)}
+.quality-slider{width:100%;accent-color:var(--accent)}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}.preview-grid img{width:100%;border-radius:8px;border:1px solid var(--border)}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:20px}
+.privacy-note{display:flex;align-items:center;gap:6px;color:var(--green);font-size:.8rem;margin-top:8px}
+@media(max-width:640px){.tabs{flex-wrap:nowrap}.tab{font-size:.8rem;padding:10px 12px}}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <h1>PDF<span>工具箱</span></h1>
-  <p>合并 · 拆分 · 压缩 · 转换 — 纯浏览器端处理<span class="badge">文件不上传</span></p>
-</div>
+<div class="lang-switch"><select id="lang-select" onchange="setLang(this.value)"><option value="en">English</option><option value="zh">中文</option></select></div>
+
+<div class="header"><h1>PDF<span data-i18n="title">Tools</span></h1><p data-i18n="subtitle">Merge · Split · Compress · Convert — browser-side processing</p><span class="badge" data-i18n="badge">Files stay local</span></div>
 
 <div class="container">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('merge')">📑 合并PDF</button>
-    <button class="tab" onclick="switchTab('split')">✂️ 拆分PDF</button>
-    <button class="tab" onclick="switchTab('compress')">🗜️ 压缩PDF</button>
-    <button class="tab" onclick="switchTab('pdf2jpg')">🖼️ PDF转图片</button>
-    <button class="tab" onclick="switchTab('jpg2pdf')">📄 图片转PDF</button>
-  </div>
-
-  <!-- Tabs implementation -->
-  <!-- Merge PDF -->
-  <div id="merge-panel" class="tool-panel active">
-    <div class="card">
-      <h3>📑 合并 PDF 文件</h3>
-      <div class="drop-zone" id="merge-drop" onclick="document.getElementById('merge-file-input').click()">
-        <span class="icon">📂</span>
-        <p>点击选择 或 拖拽 PDF 文件到此处<br><small>可选择多个文件，支持拖拽排序</small></p>
-      </div>
-      <input type="file" id="merge-file-input" accept=".pdf" multiple hidden onchange="addFiles('merge', this.files)">
-      <div class="file-list" id="merge-file-list"></div>
-      <div class="progress" id="merge-progress"><div class="fill" id="merge-fill"></div></div>
-      <div class="status" id="merge-status"></div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="merge-btn" disabled onclick="mergePDFs()">开始合并</button>
-      </div>
-      <div class="result" id="merge-result">
-        <button class="btn btn-primary" onclick="downloadResult('merge')">⬇ 下载合并后的 PDF</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Split PDF -->
-  <div id="split-panel" class="tool-panel">
-    <div class="card">
-      <h3>✂️ 拆分 PDF — 提取指定页面</h3>
-      <div class="drop-zone" id="split-drop" onclick="document.getElementById('split-file-input').click()">
-        <span class="icon">📄</span>
-        <p>点击选择 PDF 文件<br><small>选择后可在下方输入要提取的页码范围</small></p>
-      </div>
-      <input type="file" id="split-file-input" accept=".pdf" hidden onchange="loadSplitPDF(this.files[0])">
-      <div class="file-list" id="split-file-list"></div>
-      <div class="input-group" style="margin-top:16px;">
-        <label>提取页面（如：1,3,5-8）</label>
-        <input type="text" id="split-pages" placeholder="例：1,3,5-8 或 1-3,7" style="width:100%;">
-      </div>
-      <div class="progress" id="split-progress"><div class="fill" id="split-fill"></div></div>
-      <div class="status" id="split-status"></div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="split-btn" disabled onclick="splitPDF()">提取页面</button>
-      </div>
-      <div class="result" id="split-result">
-        <button class="btn btn-primary" onclick="downloadResult('split')">⬇ 下载拆分后的 PDF</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Compress PDF -->
-  <div id="compress-panel" class="tool-panel">
-    <div class="card">
-      <h3>🗜️ 压缩 PDF 文件</h3>
-      <div class="drop-zone" id="compress-drop" onclick="document.getElementById('compress-file-input').click()">
-        <span class="icon">📉</span>
-        <p>点击选择 PDF 文件<br><small>通过降低图片质量减小文件体积</small></p>
-      </div>
-      <input type="file" id="compress-file-input" accept=".pdf" hidden onchange="loadCompressPDF(this.files[0])">
-      <div class="file-list" id="compress-file-list"></div>
-      <div class="input-group">
-        <label>压缩质量：<span id="compress-quality-label">70%</span></label>
-        <input type="range" class="quality-slider" id="compress-quality" min="10" max="95" value="70" oninput="document.getElementById('compress-quality-label').textContent=this.value+'%'">
-      </div>
-      <div class="progress" id="compress-progress"><div class="fill" id="compress-fill"></div></div>
-      <div class="status" id="compress-status"></div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="compress-btn" disabled onclick="compressPDF()">开始压缩</button>
-      </div>
-      <div class="result" id="compress-result"></div>
-    </div>
-  </div>
-
-  <!-- PDF to JPG -->
-  <div id="pdf2jpg-panel" class="tool-panel">
-    <div class="card">
-      <h3>🖼️ PDF 转图片</h3>
-      <div class="drop-zone" id="pdf2jpg-drop" onclick="document.getElementById('pdf2jpg-file-input').click()">
-        <span class="icon">🖼️</span>
-        <p>点击选择 PDF 文件<br><small>每页转换为一张 JPG 图片</small></p>
-      </div>
-      <input type="file" id="pdf2jpg-file-input" accept=".pdf" hidden onchange="loadPDF2JPG(this.files[0])">
-      <div class="file-list" id="pdf2jpg-file-list"></div>
-      <div class="progress" id="pdf2jpg-progress"><div class="fill" id="pdf2jpg-fill"></div></div>
-      <div class="status" id="pdf2jpg-status"></div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="pdf2jpg-btn" disabled onclick="convertPDF2JPG()">转换为图片</button>
-      </div>
-      <div class="result" id="pdf2jpg-result">
-        <div class="preview-grid" id="pdf2jpg-preview"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- JPG to PDF -->
-  <div id="jpg2pdf-panel" class="tool-panel">
-    <div class="card">
-      <h3>📄 图片转 PDF</h3>
-      <div class="drop-zone" id="jpg2pdf-drop" onclick="document.getElementById('jpg2pdf-file-input').click()">
-        <span class="icon">📸</span>
-        <p>点击选择图片 或 拖拽图片到此处<br><small>支持 JPG/PNG/WebP，多图合并为一个PDF</small></p>
-      </div>
-      <input type="file" id="jpg2pdf-file-input" accept="image/*" multiple hidden onchange="addFiles('jpg2pdf', this.files)">
-      <div class="file-list" id="jpg2pdf-file-list"></div>
-      <div class="progress" id="jpg2pdf-progress"><div class="fill" id="jpg2pdf-fill"></div></div>
-      <div class="status" id="jpg2pdf-status"></div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="jpg2pdf-btn" disabled onclick="convertJPG2PDF()">转换为 PDF</button>
-      </div>
-      <div class="result" id="jpg2pdf-result"></div>
-    </div>
-  </div>
-
-  <p class="privacy-note">🔒 所有处理均在浏览器本地完成，文件不会上传到任何服务器</p>
+<div class="tabs">
+<button class="tab active" data-i18n="tab_merge" onclick="sw('merge')">📑 Merge PDF</button>
+<button class="tab" data-i18n="tab_split" onclick="sw('split')">✂️ Split PDF</button>
+<button class="tab" data-i18n="tab_compress" onclick="sw('compress')">🗜️ Compress PDF</button>
+<button class="tab" data-i18n="tab_pdf2jpg" onclick="sw('pdf2jpg')">🖼️ PDF to JPG</button>
+<button class="tab" data-i18n="tab_jpg2pdf" onclick="sw('jpg2pdf')">📄 JPG to PDF</button>
 </div>
 
-<div class="footer">
-  <p>PDF 工具箱 · 免费在线工具 · 文件不上传 · 隐私安全</p>
+<div id="merge-panel" class="panel active"><div class="card">
+<h3>📑 <span data-i18n="merge_title">Merge PDF Files</span></h3>
+<div class="drop-zone" id="merge-drop" onclick="d('merge-file-input').click()"><span class="icon">📂</span><p data-i18n="merge_desc">Click to select or drag PDF files here<br><small>Multiple files supported, drag to reorder</small></p></div>
+<input type="file" id="merge-file-input" accept=".pdf" multiple hidden onchange="addFiles('merge',this.files)">
+<div class="file-list" id="merge-file-list"></div>
+<div class="progress" id="merge-progress"><div class="fill" id="merge-fill"></div></div>
+<div class="status" id="merge-status"></div>
+<div class="row"><button class="btn btn-p" id="merge-btn" disabled data-i18n="merge_btn" onclick="mergePDFs()">Start Merge</button></div>
+<div class="result" id="merge-result"><button class="btn btn-p" onclick="dlR('merge')" data-i18n="dl_merged">⬇ Download Merged PDF</button></div>
+</div></div>
+
+<div id="split-panel" class="panel"><div class="card">
+<h3>✂️ <span data-i18n="split_title">Split PDF — Extract Pages</span></h3>
+<div class="drop-zone" id="split-drop" onclick="d('split-file-input').click()"><span class="icon">📄</span><p data-i18n="split_desc">Select a PDF file<br><small>Then enter page ranges to extract below</small></p></div>
+<input type="file" id="split-file-input" accept=".pdf" hidden onchange="loadSplitPDF(this.files[0])">
+<div class="file-list" id="split-file-list"></div>
+<div class="input-group"><label data-i18n="pages_label">Extract pages (e.g. 1,3,5-8)</label><input type="text" id="split-pages" placeholder="e.g. 1,3,5-8"></div>
+<div class="progress" id="split-progress"><div class="fill" id="split-fill"></div></div>
+<div class="status" id="split-status"></div>
+<div class="row"><button class="btn btn-p" id="split-btn" disabled data-i18n="split_btn" onclick="splitPDF()">Extract Pages</button></div>
+<div class="result" id="split-result"><button class="btn btn-p" onclick="dlR('split')" data-i18n="dl_split">⬇ Download Extracted PDF</button></div>
+</div></div>
+
+<div id="compress-panel" class="panel"><div class="card">
+<h3>🗜️ <span data-i18n="compress_title">Compress PDF</span></h3>
+<div class="drop-zone" id="compress-drop" onclick="d('compress-file-input').click()"><span class="icon">📉</span><p data-i18n="compress_desc">Select a PDF file<br><small>Reduce file size by lowering image quality</small></p></div>
+<input type="file" id="compress-file-input" accept=".pdf" hidden onchange="loadCompressPDF(this.files[0])">
+<div class="file-list" id="compress-file-list"></div>
+<div class="input-group"><label data-i18n="quality_label">Quality: <span id="compress-ql">70%</span></label><input type="range" class="quality-slider" id="compress-q" min="10" max="95" value="70" oninput="d('compress-ql').textContent=this.value+'%'"></div>
+<div class="progress" id="compress-progress"><div class="fill" id="compress-fill"></div></div>
+<div class="status" id="compress-status"></div>
+<div class="row"><button class="btn btn-p" id="compress-btn" disabled data-i18n="compress_btn" onclick="compressPDF()">Compress</button></div>
+<div class="result" id="compress-result"></div>
+</div></div>
+
+<div id="pdf2jpg-panel" class="panel"><div class="card">
+<h3>🖼️ <span data-i18n="pdf2jpg_title">PDF to JPG</span></h3>
+<div class="drop-zone" id="pdf2jpg-drop" onclick="d('pdf2jpg-file-input').click()"><span class="icon">🖼️</span><p data-i18n="pdf2jpg_desc">Select a PDF file<br><small>Each page converted to JPG image</small></p></div>
+<input type="file" id="pdf2jpg-file-input" accept=".pdf" hidden onchange="loadPDF2JPG(this.files[0])">
+<div class="file-list" id="pdf2jpg-file-list"></div>
+<div class="progress" id="pdf2jpg-progress"><div class="fill" id="pdf2jpg-fill"></div></div>
+<div class="status" id="pdf2jpg-status"></div>
+<div class="row"><button class="btn btn-p" id="pdf2jpg-btn" disabled data-i18n="pdf2jpg_btn" onclick="convertPDF2JPG()">Convert to Images</button></div>
+<div class="result" id="pdf2jpg-result"><div class="preview-grid" id="pdf2jpg-preview"></div></div>
+</div></div>
+
+<div id="jpg2pdf-panel" class="panel"><div class="card">
+<h3>📄 <span data-i18n="jpg2pdf_title">JPG to PDF</span></h3>
+<div class="drop-zone" id="jpg2pdf-drop" onclick="d('jpg2pdf-file-input').click()"><span class="icon">📸</span><p data-i18n="jpg2pdf_desc">Select images or drag here<br><small>Supports JPG/PNG/WebP, combines into one PDF</small></p></div>
+<input type="file" id="jpg2pdf-file-input" accept="image/*" multiple hidden onchange="addFiles('jpg2pdf',this.files)">
+<div class="file-list" id="jpg2pdf-file-list"></div>
+<div class="progress" id="jpg2pdf-progress"><div class="fill" id="jpg2pdf-fill"></div></div>
+<div class="status" id="jpg2pdf-status"></div>
+<div class="row"><button class="btn btn-p" id="jpg2pdf-btn" disabled data-i18n="jpg2pdf_btn" onclick="convertJPG2PDF()">Convert to PDF</button></div>
+<div class="result" id="jpg2pdf-result"></div>
+</div></div>
+
+<p class="privacy-note" data-i18n="privacy">🔒 All processing done locally in your browser. Files are never uploaded.</p>
 </div>
+<div class="footer"><p data-i18n="footer">PDF Tools · Free Online · Privacy Safe</p></div>
 
 <script>
-// Global state
-const state = { merge:{files:[]}, split:{file:null,pdfBytes:null,totalPages:0}, compress:{file:null,pdfBytes:null}, pdf2jpg:{file:null}, jpg2pdf:{files:[]} };
-const resultData = { merge:null, split:null, compress:null, pdf2jpg:[], jpg2pdf:null };
+const I18N={
+en:{title:"Tools",subtitle:"Merge · Split · Compress · Convert — browser-side processing",badge:"Files stay local",
+tab_merge:"📑 Merge PDF",tab_split:"✂️ Split PDF",tab_compress:"🗜️ Compress PDF",tab_pdf2jpg:"🖼️ PDF to JPG",tab_jpg2pdf:"📄 JPG to PDF",
+merge_title:"Merge PDF Files",merge_desc:"Click to select or drag PDF files here<br><small>Multiple files supported, drag to reorder</small>",merge_btn:"Start Merge",dl_merged:"⬇ Download Merged PDF",
+split_title:"Split PDF — Extract Pages",split_desc:"Select a PDF file<br><small>Then enter page ranges to extract below</small>",pages_label:"Extract pages (e.g. 1,3,5-8)",split_btn:"Extract Pages",dl_split:"⬇ Download Extracted PDF",
+compress_title:"Compress PDF",compress_desc:"Select a PDF file<br><small>Reduce file size by lowering image quality</small>",quality_label:"Quality:",compress_btn:"Compress",
+pdf2jpg_title:"PDF to JPG",pdf2jpg_desc:"Select a PDF file<br><small>Each page converted to JPG image</small>",pdf2jpg_btn:"Convert to Images",
+jpg2pdf_title:"JPG to PDF",jpg2pdf_desc:"Select images or drag here<br><small>Supports JPG/PNG/WebP, combines into one PDF</small>",jpg2pdf_btn:"Convert to PDF",
+privacy:"🔒 All processing done locally in your browser. Files are never uploaded.",
+footer:"PDF Tools · Free Online · Privacy Safe",
+processing:"Processing",page_label:"Page",merge_done:"✅ Merge complete! %1 files → 1 PDF (%2)",merge_fail:"❌ Merge failed:",
+pages_total:"✅ PDF has %1 pages. Enter page ranges.",split_done:"✅ Extracted %1 pages (%2)",split_fail:"❌ Split failed:",
+compress_orig:"Original: %1",compress_done:"✅ Compressed! %1 → %2 (%3% smaller)",compress_fail:"❌ Compress failed:",
+pdf2jpg_done:"✅ Converted! %1 pages → %1 images",pdf2jpg_fail:"❌ Convert failed:",
+jpg2pdf_done:"✅ Converted! %1 images → 1 PDF (%2)",jpg2pdf_fail:"❌ Convert failed:",
+err_read:"❌ Cannot read PDF:",err_pages:"Please enter valid page ranges",err_crop:"Please select a crop area first"},
+zh:{title:"工具箱",subtitle:"合并 · 拆分 · 压缩 · 转换 — 纯浏览器端处理",badge:"文件不上传",
+tab_merge:"📑 合并PDF",tab_split:"✂️ 拆分PDF",tab_compress:"🗜️ 压缩PDF",tab_pdf2jpg:"🖼️ PDF转图片",tab_jpg2pdf:"📄 图片转PDF",
+merge_title:"合并 PDF 文件",merge_desc:"点击选择 或 拖拽 PDF 文件到此处<br><small>可选择多个文件，支持拖拽排序</small>",merge_btn:"开始合并",dl_merged:"⬇ 下载合并后的 PDF",
+split_title:"拆分 PDF — 提取指定页面",split_desc:"点击选择 PDF 文件<br><small>选择后可在下方输入要提取的页码范围</small>",pages_label:"提取页面（如：1,3,5-8）",split_btn:"提取页面",dl_split:"⬇ 下载拆分后的 PDF",
+compress_title:"压缩 PDF 文件",compress_desc:"点击选择 PDF 文件<br><small>通过降低图片质量减小文件体积</small>",quality_label:"压缩质量：",compress_btn:"开始压缩",
+pdf2jpg_title:"PDF 转图片",pdf2jpg_desc:"点击选择 PDF 文件<br><small>每页转换为一张 JPG 图片</small>",pdf2jpg_btn:"转换为图片",
+jpg2pdf_title:"图片转 PDF",jpg2pdf_desc:"点击选择图片 或 拖拽图片到此处<br><small>支持 JPG/PNG/WebP，多图合并为一个PDF</small>",jpg2pdf_btn:"转换为 PDF",
+privacy:"🔒 所有处理均在浏览器本地完成，文件不会上传到任何服务器",
+footer:"PDF 工具箱 · 免费在线工具 · 隐私安全",
+processing:"处理中",page_label:"页",merge_done:"✅ 合并完成！%1 个文件 → 1 个 PDF (%2)",merge_fail:"❌ 合并失败：",
+pages_total:"✅ PDF 共 %1 页，请输入要提取的页码",split_done:"✅ 已提取 %1 页 (%2)",split_fail:"❌ 拆分失败：",
+compress_orig:"原文件大小: %1",compress_done:"✅ 压缩完成！%1 → %2 (减小 %3%)",compress_fail:"❌ 压缩失败：",
+pdf2jpg_done:"✅ 转换完成！%1 页 → %1 张图片",pdf2jpg_fail:"❌ 转换失败：",
+jpg2pdf_done:"✅ 转换完成！%1 张图片 → 1 个 PDF (%2)",jpg2pdf_fail:"❌ 转换失败：",
+err_read:"❌ 无法读取 PDF：",err_pages:"请输入有效的页码范围",err_crop:"请先选取裁剪区域"}
+};
+let L='en';
+function t(key,...args){let s=I18N[L][key]||key;args.forEach((a,i)=>s=s.replace('%'+(i+1),a));return s}
+function setLang(l){L=l;d('lang-select').value=l;d('html').lang=l;document.title=l==='zh'?'PDF 工具箱 — 合并 · 拆分 · 压缩 · 转换':'PDF Tools — Merge · Split · Compress · Convert';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[L][k])el.innerHTML=I18N[L][k]})}
+d=id=>document.getElementById(id);
+const S={merge:{files:[]},split:{file:null,pdfBytes:null,totalPages:0},compress:{file:null,pdfBytes:null},pdf2jpg:{file:null},jpg2pdf:{files:[]}};
+const R={merge:null,split:null,compress:null,pdf2jpg:[],jpg2pdf:null};
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function sw(n){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab')[['merge','split','compress','pdf2jpg','jpg2pdf'].indexOf(n)].classList.add('active');d(n+'-panel').classList.add('active')}
+function sp(type,pct){const f=d(type+'-fill'),b=d(type+'-progress');if(f)f.style.width=pct+'%';if(b)b.classList.toggle('bar',pct>0&&pct<100)}
+function ss(type,msg,color){const el=d(type+'-status');if(el){el.textContent=msg;el.style.color=color||'var(--muted)'}}
+function addFiles(type,fl){S[type].files=[...S[type].files,...Array.from(fl)];rfl(type)}
+function rmFile(type,i){S[type].files.splice(i,1);rfl(type)}
+function mvFile(type,i,dir){const a=S[type].files,n=i+dir;if(n<0||n>=a.length)return;[a[i],a[n]]=[a[n],a[i]];rfl(type)}
+function rfl(type){const lst=d(type+'-file-list'),files=S[type].files;if(!files.length){lst.innerHTML='';ub(type);return}lst.innerHTML=files.map((f,i)=>`<div class="file-item"><span class="name">${f.name}</span><span class="size">${fs(f.size)}</span>${type==='merge'||type==='jpg2pdf'?`<button class="move" onclick="mvFile('${type}',${i},-1)">▲</button><button class="move" onclick="mvFile('${type}',${i},1)">▼</button>`:''}<span class="remove" onclick="rmFile('${type}',${i})">✕</span></div>`).join('');ub(type)}
+function ub(type){const files=S[type].files,btn=d({merge:'merge-btn',split:'split-btn',compress:'compress-btn',pdf2jpg:'pdf2jpg-btn',jpg2pdf:'jpg2pdf-btn'}[type]);if(type==='merge')btn.disabled=files.length<2;else if(type==='jpg2pdf')btn.disabled=files.length<1;if(btn&&type!=='merge'&&type!=='jpg2pdf')btn.disabled=files.length<1}
+function fs(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
+['merge','split','compress','pdf2jpg','jpg2pdf'].forEach(type=>{const z=d(type+'-drop');if(!z)return;z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag-over')});z.addEventListener('dragleave',()=>z.classList.remove('drag-over'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag-over');if(type==='split')loadSplitPDF(e.dataTransfer.files[0]);else if(type==='compress')loadCompressPDF(e.dataTransfer.files[0]);else if(type==='pdf2jpg')loadPDF2JPG(e.dataTransfer.files[0]);else addFiles(type,e.dataTransfer.files)})});
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-// Tab switching
-function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
-  document.querySelector(`.tab:nth-child(${{merge:1,split:2,compress:3,pdf2jpg:4,jpg2pdf:5}[name]})`).classList.add('active');
-  document.getElementById(`${name}-panel`).classList.add('active');
-}
-
-// Progress
-function setProgress(type, pct) {
-  const fill = document.getElementById(`${type}-fill`);
-  const bar = document.getElementById(`${type}-progress`);
-  if (fill) fill.style.width = pct + '%';
-  if (bar) bar.classList.toggle('bar', pct > 0 && pct < 100);
-}
-function setStatus(type, msg, color) {
-  const el = document.getElementById(`${type}-status`);
-  if (el) { el.textContent = msg; el.style.color = color || 'var(--muted)'; }
-}
-
-// File handling
-function addFiles(type, fileList) {
-  state[type].files = [...state[type].files, ...Array.from(fileList)];
-  renderFileList(type);
-}
-function removeFile(type, idx) {
-  state[type].files.splice(idx, 1);
-  renderFileList(type);
-}
-function moveFile(type, idx, dir) {
-  const arr = state[type].files;
-  const newIdx = idx + dir;
-  if (newIdx < 0 || newIdx >= arr.length) return;
-  [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
-  renderFileList(type);
-}
-function renderFileList(type) {
-  const list = document.getElementById(`${type}-file-list`);
-  const files = state[type].files;
-  if (!files.length) { list.innerHTML = ''; updateButtons(type); return; }
-  list.innerHTML = files.map((f,i) => `
-    <div class="file-item">
-      <span class="name">${f.name}</span>
-      <span class="size">${formatSize(f.size)}</span>
-      ${type==='merge'||type==='jpg2pdf'?`<button class="move" onclick="moveFile('${type}',${i},-1)">▲</button><button class="move" onclick="moveFile('${type}',${i},1)">▼</button>`:''}
-      <span class="remove" onclick="removeFile('${type}',${i})">✕</span>
-    </div>
-  `).join('');
-  updateButtons(type);
-}
-function updateButtons(type) {
-  const files = state[type].files;
-  const btns = {merge:'merge-btn', split:'split-btn', compress:'compress-btn', pdf2jpg:'pdf2jpg-btn', jpg2pdf:'jpg2pdf-btn'};
-  const btn = document.getElementById(btns[type]);
-  if (type === 'merge') btn.disabled = files.length < 2;
-  else if (type === 'jpg2pdf') btn.disabled = files.length < 1;
-  if (btn && type !== 'merge' && type !== 'jpg2pdf') btn.disabled = files.length < 1;
-}
-function formatSize(bytes) { return bytes < 1024 ? bytes+'B' : bytes < 1048576 ? (bytes/1024).toFixed(1)+'KB' : (bytes/1048576).toFixed(1)+'MB'; }
-
-// Drag & Drop
-['merge','split','compress','pdf2jpg','jpg2pdf'].forEach(type => {
-  const zone = document.getElementById(`${type}-drop`);
-  if (!zone) return;
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault(); zone.classList.remove('drag-over');
-    if (type === 'split') loadSplitPDF(e.dataTransfer.files[0]);
-    else if (type === 'compress') loadCompressPDF(e.dataTransfer.files[0]);
-    else if (type === 'pdf2jpg') loadPDF2JPG(e.dataTransfer.files[0]);
-    else addFiles(type, e.dataTransfer.files);
-  });
-});
-
-// === MERGE PDF ===
-async function mergePDFs() {
-  const files = state.merge.files;
-  setStatus('merge', '正在合并...', 'var(--accent)');
-  setProgress('merge', 10);
-  try {
-    const mergedDoc = await PDFLib.PDFDocument.create();
-    for (let i = 0; i < files.length; i++) {
-      setStatus('merge', `处理中 ${i+1}/${files.length}: ${files[i].name}`);
-      setProgress('merge', 10 + Math.round(((i+1)/files.length)*80));
-      const arr = await files[i].arrayBuffer();
-      const doc = await PDFLib.PDFDocument.load(arr, { ignoreEncryption: true });
-      const pages = await mergedDoc.copyPages(doc, doc.getPageIndices());
-      pages.forEach(p => mergedDoc.addPage(p));
-    }
-    setProgress('merge', 95);
-    resultData.merge = await mergedDoc.save();
-    setProgress('merge', 100);
-    setStatus('merge', `✅ 合并完成！${files.length} 个文件 → 1 个 PDF (${formatSize(resultData.merge.byteLength)})`, 'var(--green)');
-    document.getElementById('merge-result').classList.add('show');
-  } catch(e) {
-    setStatus('merge', '❌ 合并失败: ' + e.message, 'var(--accent)');
-    setProgress('merge', 0);
-  }
-}
-
-// === SPLIT PDF ===
-async function loadSplitPDF(file) {
-  if (!file) return;
-  state.split.file = file;
-  state.split.files = [file];
-  renderFileList('split');
-  setStatus('split', '正在分析 PDF...');
-  try {
-    const arr = await file.arrayBuffer();
-    state.split.pdfBytes = arr;
-    const pdf = await pdfjsLib.getDocument({ data: arr.slice(0) }).promise;
-    state.split.totalPages = pdf.numPages;
-    setStatus('split', `✅ PDF 共 ${pdf.numPages} 页，请输入要提取的页码`, 'var(--green)');
-    updateButtons('split');
-  } catch(e) {
-    setStatus('split', '❌ 无法读取 PDF: ' + e.message, 'var(--accent)');
-  }
-}
-function parsePages(input, maxPages) {
-  const pages = new Set();
-  if (!input.trim()) return [];
-  const parts = input.split(',');
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (trimmed.includes('-')) {
-      const [start, end] = trimmed.split('-').map(n => parseInt(n.trim()));
-      if (isNaN(start) || isNaN(end)) continue;
-      for (let i = Math.max(1, start); i <= Math.min(end, maxPages); i++) pages.add(i);
-    } else {
-      const n = parseInt(trimmed);
-      if (!isNaN(n) && n >= 1 && n <= maxPages) pages.add(n);
-    }
-  }
-  return Array.from(pages).sort((a,b) => a-b).map(p => p-1); // 0-indexed
-}
-async function splitPDF() {
-  const input = document.getElementById('split-pages').value;
-  const pageIndices = parsePages(input, state.split.totalPages);
-  if (!pageIndices.length) { setStatus('split', '请输入有效的页码范围', 'var(--accent)'); return; }
-
-  setStatus('split', '正在提取...');
-  setProgress('split', 10);
-  try {
-    const srcDoc = await PDFLib.PDFDocument.load(state.split.pdfBytes, { ignoreEncryption: true });
-    const newDoc = await PDFLib.PDFDocument.create();
-    const copiedPages = await newDoc.copyPages(srcDoc, pageIndices);
-    copiedPages.forEach(p => newDoc.addPage(p));
-    setProgress('split', 90);
-    resultData.split = await newDoc.save();
-    setProgress('split', 100);
-    setStatus('split', `✅ 已提取 ${pageIndices.length} 页 (${formatSize(resultData.split.byteLength)})`, 'var(--green)');
-    document.getElementById('split-result').classList.add('show');
-  } catch(e) {
-    setStatus('split', '❌ 拆分失败: ' + e.message, 'var(--accent)');
-    setProgress('split', 0);
-  }
-}
-
-// === COMPRESS PDF ===
-async function loadCompressPDF(file) {
-  if (!file) return;
-  state.compress.file = file;
-  state.compress.files = [file];
-  renderFileList('compress');
-  try {
-    const arr = await file.arrayBuffer();
-    state.compress.pdfBytes = arr;
-    setStatus('compress', `原文件大小: ${formatSize(file.size)}`, 'var(--green)');
-    updateButtons('compress');
-  } catch(e) {
-    setStatus('compress', '❌ 读取失败', 'var(--accent)');
-  }
-}
-async function compressPDF() {
-  const quality = parseInt(document.getElementById('compress-quality').value) / 100;
-  setStatus('compress', '正在压缩...');
-  setProgress('compress', 20);
-  try {
-    const pdf = await pdfjsLib.getDocument({ data: state.compress.pdfBytes.slice(0) }).promise;
-    const totalPages = pdf.numPages;
-    const compressedDoc = await PDFLib.PDFDocument.create();
-
-    for (let i = 1; i <= totalPages; i++) {
-      setStatus('compress', `压缩中 ${i}/${totalPages}...`);
-      setProgress('compress', 20 + Math.round((i/totalPages)*70));
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.createElement('canvas');
-      canvas.width = viewport.width; canvas.height = viewport.height;
-      const ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const jpgDataUrl = canvas.toDataURL('image/jpeg', quality);
-      const jpgBytes = await fetch(jpgDataUrl).then(r => r.arrayBuffer());
-      const img = await compressedDoc.embedJpg(jpgBytes);
-      const p = compressedDoc.addPage([viewport.width, viewport.height]);
-      p.drawImage(img, { x:0, y:0, width:viewport.width, height:viewport.height });
-    }
-    setProgress('compress', 95);
-    const compressedBytes = await compressedDoc.save();
-    resultData.compress = compressedBytes;
-    const ratio = ((1 - compressedBytes.byteLength / state.compress.file.size) * 100).toFixed(1);
-    setProgress('compress', 100);
-    setStatus('compress', `✅ 压缩完成！${formatSize(state.compress.file.size)} → ${formatSize(compressedBytes.byteLength)} (减小 ${ratio}%)`, 'var(--green)');
-    const resultDiv = document.getElementById('compress-result');
-    resultDiv.innerHTML = `<button class="btn btn-primary" onclick="downloadResult('compress')">⬇ 下载压缩后的 PDF (${formatSize(compressedBytes.byteLength)})</button>`;
-    resultDiv.classList.add('show');
-  } catch(e) {
-    setStatus('compress', '❌ 压缩失败: ' + e.message, 'var(--accent)');
-    setProgress('compress', 0);
-  }
-}
-
-// === PDF TO JPG ===
-async function loadPDF2JPG(file) {
-  if (!file) return;
-  state.pdf2jpg.file = file;
-  state.pdf2jpg.files = [file];
-  renderFileList('pdf2jpg');
-  setStatus('pdf2jpg', `PDF 已加载，共需处理`, 'var(--green)');
-  updateButtons('pdf2jpg');
-}
-async function convertPDF2JPG() {
-  const file = state.pdf2jpg.file;
-  setStatus('pdf2jpg', '正在转换...');
-  setProgress('pdf2jpg', 10);
-  try {
-    const arr = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
-    const total = pdf.numPages;
-    resultData.pdf2jpg = [];
-    const preview = document.getElementById('pdf2jpg-preview');
-    preview.innerHTML = '';
-
-    for (let i = 1; i <= total; i++) {
-      setStatus('pdf2jpg', `转换中 ${i}/${total} 页...`);
-      setProgress('pdf2jpg', 10 + Math.round((i/total)*80));
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 2 });
-      const canvas = document.createElement('canvas');
-      canvas.width = viewport.width; canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-      resultData.pdf2jpg.push({ page:i, dataUrl, blob: await (await fetch(dataUrl)).blob() });
-      preview.innerHTML += `<div style="text-align:center;"><img src="${dataUrl}" alt="Page ${i}"><small>第 ${i} 页</small></div>`;
-    }
-    setProgress('pdf2jpg', 100);
-    setStatus('pdf2jpg', `✅ 转换完成！${total} 页 → ${total} 张图片`, 'var(--green)');
-    document.getElementById('pdf2jpg-result').classList.add('show');
-  } catch(e) {
-    setStatus('pdf2jpg', '❌ 转换失败: ' + e.message, 'var(--accent)');
-    setProgress('pdf2jpg', 0);
-  }
-}
-
-// === JPG TO PDF ===
-async function convertJPG2PDF() {
-  const files = state.jpg2pdf.files;
-  setStatus('jpg2pdf', '正在转换...');
-  setProgress('jpg2pdf', 10);
-  try {
-    const doc = await PDFLib.PDFDocument.create();
-    for (let i = 0; i < files.length; i++) {
-      setStatus('jpg2pdf', `处理中 ${i+1}/${files.length}: ${files[i].name}`);
-      setProgress('jpg2pdf', 10 + Math.round(((i+1)/files.length)*80));
-      const arr = await files[i].arrayBuffer();
-      let img;
-      const ext = files[i].name.split('.').pop().toLowerCase();
-      if (ext === 'png') img = await doc.embedPng(arr);
-      else if (ext === 'jpg' || ext === 'jpeg') img = await doc.embedJpg(arr);
-      else {
-        const dataUrl = await new Promise(r => { const reader = new FileReader(); reader.onload = () => r(reader.result); reader.readAsDataURL(files[i]); });
-        const jpgBlob = await (await fetch(dataUrl)).blob();
-        img = await doc.embedJpg(await jpgBlob.arrayBuffer());
-      }
-      const page = doc.addPage([img.width, img.height]);
-      page.drawImage(img, { x:0, y:0, width:img.width, height:img.height });
-    }
-    setProgress('jpg2pdf', 95);
-    resultData.jpg2pdf = await doc.save();
-    setProgress('jpg2pdf', 100);
-    setStatus('jpg2pdf', `✅ 转换完成！${files.length} 张图片 → 1 个 PDF (${formatSize(resultData.jpg2pdf.byteLength)})`, 'var(--green)');
-    const resultDiv = document.getElementById('jpg2pdf-result');
-    resultDiv.innerHTML = `<button class="btn btn-primary" onclick="downloadResult('jpg2pdf')">⬇ 下载 PDF (${formatSize(resultData.jpg2pdf.byteLength)})</button>`;
-    resultDiv.classList.add('show');
-  } catch(e) {
-    setStatus('jpg2pdf', '❌ 转换失败: ' + e.message, 'var(--accent)');
-    setProgress('jpg2pdf', 0);
-  }
-}
-
-// Download
-function downloadResult(type) {
-  const data = resultData[type];
-  if (!data) return;
-  if (type === 'pdf2jpg') {
-    data.forEach((item, i) => {
-      const a = document.createElement('a');
-      a.href = item.dataUrl;
-      a.download = `page_${item.page}.jpg`;
-      a.click();
-    });
-  } else {
-    const blob = new Blob([data], { type:'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const names = { merge:'merged.pdf', split:'extracted.pdf', compress:'compressed.pdf', jpg2pdf:'images.pdf' };
-    a.download = names[type] || 'output.pdf';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-}
+async function mergePDFs(){const files=S.merge.files;ss('merge',t('processing')+'...', 'var(--accent)');sp('merge',10);try{const md=await PDFLib.PDFDocument.create();for(let i=0;i<files.length;i++){ss('merge',t('processing')+` ${i+1}/${files.length}: ${files[i].name}`);sp('merge',10+Math.round(((i+1)/files.length)*80));const arr=await files[i].arrayBuffer();const doc=await PDFLib.PDFDocument.load(arr,{ignoreEncryption:true});const pages=await md.copyPages(doc,doc.getPageIndices());pages.forEach(p=>md.addPage(p))}sp('merge',95);R.merge=await md.save();sp('merge',100);ss('merge',t('merge_done',files.length,fs(R.merge.byteLength)),'var(--green)');d('merge-result').classList.add('show')}catch(e){ss('merge',t('merge_fail')+' '+e.message,'var(--accent)');sp('merge',0)}}
+async function loadSplitPDF(file){if(!file)return;S.split.file=file;S.split.files=[file];rfl('split');ss('split',t('processing')+'...');try{const arr=await file.arrayBuffer();S.split.pdfBytes=arr;const pdf=await pdfjsLib.getDocument({data:arr.slice(0)}).promise;S.split.totalPages=pdf.numPages;ss('split',t('pages_total',pdf.numPages),'var(--green)');ub('split')}catch(e){ss('split',t('err_read')+' '+e.message,'var(--accent)')}}
+function parsePages(input,maxPages){const pages=new Set();if(!input.trim())return[];const parts=input.split(',');for(const p of parts){const t=p.trim();if(t.includes('-')){const[s,e]=t.split('-').map(n=>parseInt(n.trim()));if(isNaN(s)||isNaN(e))continue;for(let i=Math.max(1,s);i<=Math.min(e,maxPages);i++)pages.add(i)}else{const n=parseInt(t);if(!isNaN(n)&&n>=1&&n<=maxPages)pages.add(n)}}return Array.from(pages).sort((a,b)=>a-b).map(p=>p-1)}
+async function splitPDF(){const pi=parsePages(d('split-pages').value,S.split.totalPages);if(!pi.length){ss('split',t('err_pages'),'var(--accent)');return}ss('split',t('processing')+'...');sp('split',10);try{const sd=await PDFLib.PDFDocument.load(S.split.pdfBytes,{ignoreEncryption:true});const nd=await PDFLib.PDFDocument.create();const cp=await nd.copyPages(sd,pi);cp.forEach(p=>nd.addPage(p));sp('split',90);R.split=await nd.save();sp('split',100);ss('split',t('split_done',pi.length,fs(R.split.byteLength)),'var(--green)');d('split-result').classList.add('show')}catch(e){ss('split',t('split_fail')+' '+e.message,'var(--accent)');sp('split',0)}}
+async function loadCompressPDF(file){if(!file)return;S.compress.file=file;S.compress.files=[file];rfl('compress');try{const arr=await file.arrayBuffer();S.compress.pdfBytes=arr;ss('compress',t('compress_orig',fs(file.size)),'var(--green)');ub('compress')}catch(e){ss('compress',t('err_read'),'var(--accent)')}}
+async function compressPDF(){const q=parseInt(d('compress-q').value)/100;ss('compress',t('processing')+'...');sp('compress',20);try{const pdf=await pdfjsLib.getDocument({data:S.compress.pdfBytes.slice(0)}).promise;const tp=pdf.numPages;const cd=await PDFLib.PDFDocument.create();for(let i=1;i<=tp;i++){ss('compress',t('processing')+` ${i}/${tp}...`);sp('compress',20+Math.round((i/tp)*70));const page=await pdf.getPage(i);const vp=page.getViewport({scale:1.5});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const ctx=cv.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;const jpgUrl=cv.toDataURL('image/jpeg',q);const jpgBytes=await fetch(jpgUrl).then(r=>r.arrayBuffer());const img=await cd.embedJpg(jpgBytes);const p=cd.addPage([vp.width,vp.height]);p.drawImage(img,{x:0,y:0,width:vp.width,height:vp.height})}sp('compress',95);const cb=await cd.save();R.compress=cb;const ratio=((1-cb.byteLength/S.compress.file.size)*100).toFixed(1);sp('compress',100);ss('compress',t('compress_done',fs(S.compress.file.size),fs(cb.byteLength),ratio),'var(--green)');const rd=d('compress-result');rd.innerHTML=`<button class="btn btn-p" onclick="dlR('compress')">⬇ ${t('compress_btn')} (${fs(cb.byteLength)})</button>`;rd.classList.add('show')}catch(e){ss('compress',t('compress_fail')+' '+e.message,'var(--accent)');sp('compress',0)}}
+async function loadPDF2JPG(file){if(!file)return;S.pdf2jpg.file=file;S.pdf2jpg.files=[file];rfl('pdf2jpg');ss('pdf2jpg','PDF '+t('processing')+'...','var(--green)');ub('pdf2jpg')}
+async function convertPDF2JPG(){const file=S.pdf2jpg.file;ss('pdf2jpg',t('processing')+'...');sp('pdf2jpg',10);try{const arr=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:arr}).promise;const tp=pdf.numPages;R.pdf2jpg=[];const pv=d('pdf2jpg-preview');pv.innerHTML='';for(let i=1;i<=tp;i++){ss('pdf2jpg',t('processing')+` ${i}/${tp} ${t('page_label')}...`);sp('pdf2jpg',10+Math.round((i/tp)*80));const page=await pdf.getPage(i);const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const du=cv.toDataURL('image/jpeg',0.9);R.pdf2jpg.push({page:i,dataUrl:du,blob:await(await fetch(du)).blob()});pv.innerHTML+=`<div style="text-align:center"><img src="${du}" alt="${t('page_label')} ${i}"><small>${t('page_label')} ${i}</small></div>`}sp('pdf2jpg',100);ss('pdf2jpg',t('pdf2jpg_done',tp),'var(--green)');d('pdf2jpg-result').classList.add('show')}catch(e){ss('pdf2jpg',t('pdf2jpg_fail')+' '+e.message,'var(--accent)');sp('pdf2jpg',0)}}
+async function convertJPG2PDF(){const files=S.jpg2pdf.files;ss('jpg2pdf',t('processing')+'...');sp('jpg2pdf',10);try{const doc=await PDFLib.PDFDocument.create();for(let i=0;i<files.length;i++){ss('jpg2pdf',t('processing')+` ${i+1}/${files.length}: ${files[i].name}`);sp('jpg2pdf',10+Math.round(((i+1)/files.length)*80));const arr=await files[i].arrayBuffer();let img;const ext=files[i].name.split('.').pop().toLowerCase();if(ext==='png')img=await doc.embedPng(arr);else if(ext==='jpg'||ext==='jpeg')img=await doc.embedJpg(arr);else{const du=await new Promise(r=>{const reader=new FileReader();reader.onload=()=>r(reader.result);reader.readAsDataURL(files[i])});const jb=await(await fetch(du)).blob();img=await doc.embedJpg(await jb.arrayBuffer())}const pg=doc.addPage([img.width,img.height]);pg.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}sp('jpg2pdf',95);R.jpg2pdf=await doc.save();sp('jpg2pdf',100);ss('jpg2pdf',t('jpg2pdf_done',files.length,fs(R.jpg2pdf.byteLength)),'var(--green)');const rd=d('jpg2pdf-result');rd.innerHTML=`<button class="btn btn-p" onclick="dlR('jpg2pdf')">⬇ PDF (${fs(R.jpg2pdf.byteLength)})</button>`;rd.classList.add('show')}catch(e){ss('jpg2pdf',t('jpg2pdf_fail')+' '+e.message,'var(--accent)');sp('jpg2pdf',0)}}
+function dlR(type){const data=R[type];if(!data)return;if(type==='pdf2jpg'){data.forEach((item,i)=>{const a=document.createElement('a');a.href=item.dataUrl;a.download=`page_${item.page}.jpg`;a.click()})}else{const blob=new Blob([data],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download={merge:'merged.pdf',split:'extracted.pdf',compress:'compressed.pdf',jpg2pdf:'images.pdf'}[type]||'output.pdf';a.click();URL.revokeObjectURL(url)}}
+document.addEventListener('DOMContentLoaded',()=>{const saved=localStorage.getItem('pdf-tools-lang');if(saved)setLang(saved)});
 </script>
 </body>
 </html>
